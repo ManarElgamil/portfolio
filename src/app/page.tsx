@@ -6,9 +6,9 @@ import Motion from '@/components/Motion'
 import { email, help, success, verses, work } from '@/data/content'
 
 // One page, twelve scenes. How each one moves is in src/scenes.
-// Greets by the visitor's own clock. It runs before the page is drawn, so the greeting never changes in front of them.
+// Greets by the visitor's own clock, and tells the sky which light to use (see src/scenes/sky.js). It runs before the page is drawn, so the greeting never changes in front of them.
 // Morning is from 5 to noon, afternoon until 5, and evening is the rest.
-const greet = `var h=new Date().getHours();document.getElementById('greet').textContent='Good '+(h<5||h>16?'evening':h<12?'morning':'afternoon')+','`
+const greet = `var h=new Date().getHours();d=h<5||h>16?'evening':h<12?'morning':'afternoon';document.documentElement.dataset.sky=d;document.getElementById('greet').textContent='Good '+d+','`
 
 export default function Home() {
   return (

@@ -5,6 +5,7 @@ import { InertiaPlugin } from 'gsap/InertiaPlugin'
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SplitText } from 'gsap/SplitText'
+import { sky } from './sky'
 
 gsap.registerPlugin(ScrollTrigger, SplitText, Draggable, InertiaPlugin, MotionPathPlugin)
 gsap.config({ nullTargetWarn: false })
@@ -29,7 +30,7 @@ export const watch = (ids) =>
 export const pointer = { x: 0.5, y: 0.4, sx: 0.5, sy: 0.4 }
 
 // The sun in the first scene, and the smooth scroller once it has started.
-export const sun = { rise: calm ? 0.16 : -0.12 }
+export const sun = { rise: calm ? sky.still : sky.rise[0] }
 export const scroll = { lenis: null }
 
 // Holds a scene in place while its timeline plays with the scroll. `len` is in screens.
