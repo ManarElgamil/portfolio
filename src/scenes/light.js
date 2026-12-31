@@ -1,11 +1,10 @@
-// Sunrise over water on the home page, turning into window light on a warm wall.
-import { sunR } from './drawings'
-import { calm, clamp, smoothstep } from './util'
-export function createLight(cv) {
-  const gl = cv.getContext('webgl', { antialias: false, alpha: false })
-  const U = {}
-  let room = 0,
-    hz = 0.3
+// The sunrise sky, and the window light behind the verses (WebGL).
+import { $, calm, clamp, mix, pointer, seen, small, sun } from './kit'
+
+export default function light() {
+  const cv = $('#light'),
+    gl = cv.getContext('webgl', { antialias: false, alpha: false })
+  let U = {}
   if (gl) {
     const sh = (t, s) => {
         const o = gl.createShader(t)
@@ -17,7 +16,7 @@ export function createLight(cv) {
       P = gl.createProgram()
     gl.attachShader(
       P,
-      sh(gl.VERTEX_SHADER, 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}'),
+      sh(gl.VERTEX_SHADER, 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}')
     )
     gl.attachShader(
       P,
@@ -34,37 +33,33 @@ export function createLight(cv) {
   vec3 w=mix(c3(244.,205.,184.),c3(246.,226.,206.),smoothstep(0.,-.45,y));float g=.5+.25*sin(y*190.+sin(s.x*9.+t*.4)*1.6+t*.5)+.25*sin(y*83.-s.x*5.+t*.3);w+=vec3(.12,.08,.02)*exp(-d.x*d.x*14.)*smoothstep(.45,.9,g)*1.3*smoothstep(-.5,0.,y);return mix(w,c,up);}
  vec3 wall(vec2 s){float a=.34-day*.14+(cur.x-.5)*.07;vec2 q=vec2(s.x+s.y*a+.05+(cur.x-.5)*.09,s.y+s.x*.2-.14+day*.3+(cur.y-.5)*.05);float e=.03+.012*sin(t*.3),w=0.;for(int i=0;i<4;i++){float x=-1.02+float(i)*.46;w+=smoothstep(x-e,x+e,q.x)*(1.-smoothstep(x+.4-e,x+.4+e,q.x));}
   float k=fract(q.y/.35);w*=1.-.92*(1.-smoothstep(.0,.13,min(k,1.-k)));w*=.86+.14*smoothstep(.3,.7,fog(s*2.+t*.05));vec3 sd=mix(c3(218.,189.,170.),c3(228.,208.,188.),day),lt=mix(c3(250.,226.,200.),c3(255.,243.,224.),day);return mix(sd,lt,clamp(w,0.,1.)*.92+.06)*(.985+.03*fog(s*140.));}
- void main(){vec2 s=(v-.5)*vec2(asp,1.);vec3 c=mix(sky(s),wall(s),room);gl_FragColor=vec4(c+(h(v*811.+fract(t))-.5)*.008,1.);}`,
-      ),
+ void main(){vec2 s=(v-.5)*vec2(asp,1.);vec3 c=mix(sky(s),wall(s),room);gl_FragColor=vec4(c+(h(v*811.+fract(t))-.5)*.008,1.);}`
+      )
     )
     gl.linkProgram(P)
     gl.useProgram(P)
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
+    gl.enableVertexAttribArray(0)
+    gl.bindAttribLocation(P, 0, 'p')
     const loc = gl.getAttribLocation(P, 'p')
     gl.enableVertexAttribArray(loc)
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
     for (const k of ['asp', 't', 'room', 'day', 'sun', 'cur', 'rise', 'sr']) U[k] = gl.getUniformLocation(P, k)
   }
-  function paint(t, dt, { sx, sy }, home) {
-    if (!gl) return
+
+  function draw(t) {
+    if (!gl || !(seen.top || seen.ayah || seen.words)) return
     const H = innerHeight,
-      W = innerWidth,
-      y = scrollY,
-      p = y / Math.max(1, document.body.scrollHeight - H),
-      sun = home && document.querySelector('[data-m=sun]')?.getBoundingClientRect(),
-      inn = !home
-    if (sun) hz = 1 - (sun.top + sun.height / 2) / H
-    const want = inn ? 1 : smoothstep(0.45, 1, y / H)
-    room = calm() || t < 0.2 ? want : room + (want - room) * (1 - Math.exp(-dt * 4))
+      W = innerWidth
     gl.uniform1f(U.asp, W / H)
-    gl.uniform1f(U.t, calm() ? 0 : t % 1000)
-    gl.uniform1f(U.room, room)
-    gl.uniform1f(U.day, smoothstep(0.08, 0.95, p))
-    gl.uniform2f(U.sun, 0.5, hz)
-    gl.uniform1f(U.rise, calm() ? 0 : -0.09 * Math.pow(1 - clamp(t / 4), 3))
-    gl.uniform1f(U.sr, (sunR() - 7) / H)
-    gl.uniform2f(U.cur, sx, sy)
+    gl.uniform1f(U.t, calm ? 0 : t % 1000)
+    gl.uniform1f(U.room, seen.top ? 0 : 1)
+    gl.uniform1f(U.day, seen.words ? 0.75 : 0.35)
+    gl.uniform2f(U.sun, 0.5, 0.32)
+    gl.uniform1f(U.rise, sun.rise)
+    gl.uniform1f(U.sr, small() ? 0.12 : 0.17)
+    gl.uniform2f(U.cur, pointer.sx, pointer.sy)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
   }
   function size() {
@@ -73,5 +68,7 @@ export function createLight(cv) {
     cv.height = innerHeight * k
     gl?.viewport(0, 0, cv.width, cv.height)
   }
-  return { paint, size }
+  addEventListener('resize', size)
+  size()
+  return draw
 }

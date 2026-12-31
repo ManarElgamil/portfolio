@@ -1,17 +1,14 @@
 import type { Metadata } from 'next'
 import { Albert_Sans, Amiri, Amiri_Quran, Aref_Ruqaa, Cormorant } from 'next/font/google'
-import Header from '@/components/Header'
-import Scene from '@/components/Scene'
 import '@/styles/globals.css'
 
-const serif = Cormorant({ subsets: ['latin'], style: ['normal', 'italic'], variable: '--serif' })
-const sans = Albert_Sans({ subsets: ['latin'], variable: '--sans' })
-const quran = Amiri_Quran({ subsets: ['arabic'], weight: '400', variable: '--quran', preload: false })
-const arabic = Amiri({ subsets: ['arabic'], weight: '400', variable: '--arabic', preload: false })
-const ruqaa = Aref_Ruqaa({ subsets: ['arabic'], weight: '400', variable: '--ruqaa' })
+const serif = Cormorant({ subsets: ['latin'], style: ['normal', 'italic'], variable: '--font-serif' })
+const sans = Albert_Sans({ subsets: ['latin'], variable: '--font-sans' })
+const quran = Amiri_Quran({ subsets: ['arabic'], weight: '400', variable: '--font-quran', preload: false })
+const arabic = Amiri({ subsets: ['arabic'], weight: '400', variable: '--font-arabic', preload: false })
+const ruqaa = Aref_Ruqaa({ subsets: ['arabic'], weight: '400', variable: '--font-ruqaa' })
 
-const description =
-  "I'm a software and cloud developer in Halifax. I help businesses fix the everyday problems that slow their people down."
+const description = "I'm a software and cloud developer in Halifax. I build software that gives people their time back."
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://manar.elgamil.dev'),
@@ -22,13 +19,20 @@ export const metadata: Metadata = {
     title: "Good morning, I'm Manar",
     description,
     type: 'website',
-    images: [{ url: '/images/sunrise.png', width: 1200, height: 630, alt: 'A line drawn as a sunrise over water' }],
+    images: [
+      {
+        url: '/images/sunrise.png',
+        width: 1200,
+        height: 630,
+        alt: "Good morning, I'm Manar, over a sunrise on the water",
+      },
+    ],
   },
   twitter: { card: 'summary_large_image' },
 }
 
-// Text waits to fade in only while the script is alive to reveal it.
-const reveal = `document.documentElement.classList.add('js');setTimeout(function(){document.querySelector('.t.in')||document.documentElement.classList.remove('js')},5000)`
+// The first words wait for the script that lifts them, but never for long.
+const wait = `if(!matchMedia('(prefers-reduced-motion:reduce)').matches){var c=document.documentElement.classList;c.add('wait');setTimeout(function(){c.remove('wait')},5000)}`
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -38,9 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
     >
       <body>
-        <script dangerouslySetInnerHTML={{ __html: reveal }} />
-        <Scene />
-        <Header />
+        <script dangerouslySetInnerHTML={{ __html: wait }} />
         {children}
       </body>
     </html>
