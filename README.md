@@ -62,13 +62,16 @@ Led the design and deployment of a serverless AWS architecture, delivering under
 
 ## About This Site
 
-One line, never lifted. It rises as the sun on the home page, then turns into every drawing as you scroll.
+One long page with twelve scenes. Each one has its own material and its own way of moving: a sunrise, a paper pop-up book, letters that fall, a paper sea, a garden to water, mailboxes, stitched cloth, a linen curtain.
 
-- **Pages**: Next.js 15 and React, statically generated (`src/app`)
-- **Words**: projects and verses live in `src/data/content.ts`
-- **Drawing**: the line, the light (WebGL) and the tulips (canvas) are in `src/scene`
+- **Page**: Next.js 15 and React, statically generated. The scenes are in `src/app/page.tsx`
+- **Words**: help, work and verses live in `src/data/content.ts`, the things on the picnic cloth in `src/data/desk.ts`
+- **Motion**: GSAP, with one file per scene in `src/scenes`, and Lenis for smooth scrolling
+- **Light**: the sky, the window light and the curtain are WebGL, the tulips are canvas
+- **Letter**: the form at the end opens the visitor's own email app with the letter written. The site sends nothing itself
+- **Calm version**: anyone who prefers reduced motion gets every scene without the scrolling animation
+- **Old links**: `/work`, `/story`, `/about` and `/contact` lead to the matching scene
 - **Hosting**: the build is plain files in `out`, served by Cloudflare (`wrangler.jsonc`)
-- **Motion**: smooth scrolling with Lenis, and a still version for anyone who prefers reduced motion
 
 ```bash
 npm install
