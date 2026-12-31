@@ -60,15 +60,20 @@ Led the design and deployment of a serverless AWS architecture, delivering under
 | **Frontend** | React, Streamlit, JavaScript, HTML/CSS, Tailwind CSS |
 | **Data & ML** | Machine Learning, Natural Language Processing, Data Analysis |
 
-## Portfolio Features
+## About This Site
 
-- 🚀 **Modern Tech Stack**: Built with Next.js 15, TypeScript, and Tailwind CSS
-- 📱 **Responsive Design**: Mobile-first approach ensuring great experience on all devices
-- 🎨 **Terminal Aesthetic**: Dark mode with coding-inspired design and animations
-- 🔧 **Modular Architecture**: Easy to add new projects, achievements, and content
-- 📬 **Contact Form**: Interactive contact form for client inquiries
-- 🔗 **GitHub Integration**: Direct links to live projects and repositories
-- ⚡ **Performance Optimized**: Fast loading times and optimized for SEO
+One line, never lifted. It rises as the sun on the home page, then turns into every drawing as you scroll.
+
+- **Pages**: Next.js 15 and React, statically generated (`src/app`)
+- **Words**: projects and verses live in `src/data/content.ts`
+- **Drawing**: the line, the light (WebGL) and the tulips (canvas) are in `src/scene`
+- **Hosting**: the build is plain files in `out`, served by Cloudflare (`wrangler.jsonc`)
+- **Motion**: smooth scrolling with Lenis, and a still version for anyone who prefers reduced motion
+
+```bash
+npm install
+npm run dev
+```
 
 ## Personal Note
 
