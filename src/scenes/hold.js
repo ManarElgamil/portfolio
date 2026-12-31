@@ -2,7 +2,7 @@
 // It works in both directions. The menu, the Home and End keys and reduced motion are never held.
 import { $$, scroll, ScrollTrigger } from './kit'
 
-const HOLD = 700 // milliseconds
+const HOLD = 300 // milliseconds
 
 let stops = []
 let until = 0
@@ -69,7 +69,7 @@ export function onInput(d) {
   if (event.cancelable) event.preventDefault()
   const now = performance.now()
   // The tail of a trackpad swipe keeps sending small turns, so it does not count as a new one.
-  const tail = event.type === 'wheel' && Math.abs(d.deltaY) < 40 && now - last < 100 && now < until + 500
+  const tail = event.type === 'wheel' && Math.abs(d.deltaY) < 40 && now - last < 100 && now < until + 200
   last = now
   if (now < until || tail) return false
   // Never aims past the next stop, nor further than half a screen ahead.
@@ -87,6 +87,7 @@ export function hold() {
   measure()
   y = scroll.lenis.animatedScroll
   let moving = false
+  let held = null // the stop whose hold has already begun
   return () => {
     const { lenis } = scroll
     const before = y
@@ -98,8 +99,14 @@ export function hold() {
     if (free || !moved || !dir) return
     const stop = next(before, dir)
     if (stop === undefined) return
-    if ((stop - y) * dir <= 2) {
+    // The last few pixels are slow and already look like a stop, so the hold begins there.
+    if ((stop - y) * dir > 40) held = null
+    else if (held !== stop) {
+      held = stop
       until = performance.now() + HOLD
+    }
+    if ((stop - y) * dir <= 2) {
+      held = null
       lenis.scrollTo(stop, { immediate: true, force: true })
       y = stop
     } else if ((lenis.targetScroll - stop) * dir > 0) lenis.scrollTo(stop, { lerp: 0.1, programmatic: false })

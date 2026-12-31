@@ -14,7 +14,13 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://manar.elgamil.dev'),
   title: { default: 'Manar Elgamil', template: '%s, Manar Elgamil' },
   description,
-  icons: { icon: '/images/logo.png', shortcut: '/images/logo.png', apple: '/images/logo.png' },
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: '16x16 32x32 48x48' },
+      { url: '/images/icon.png', sizes: '192x192', type: 'image/png' },
+    ],
+    apple: '/images/apple-icon.png',
+  },
   openGraph: {
     title: "Good morning, I'm Manar",
     description,
