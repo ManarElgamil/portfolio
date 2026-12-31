@@ -8,6 +8,7 @@ export default function Desk() {
         <div
           key={name}
           className="ob"
+          data-lenis-prevent-touch
           role="button"
           tabIndex={0}
           aria-label={name}

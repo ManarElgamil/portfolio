@@ -18,6 +18,10 @@ html {
   background: #f8e5d0;
   color-scheme: light;
   overflow-x: clip;
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+  display: none;
 }
 body {
   color: var(--ink);
@@ -269,6 +273,11 @@ header .m {
 .dots .on {
   background: var(--wine);
   color: #fff6ea;
+}
+/* only the first caption shows until the scenes start, so they never pile up */
+#help .cap > div + div,
+#arca .cap h2 + h2 {
+  visibility: hidden;
 }
 /* 3 couldn't */
 #story {

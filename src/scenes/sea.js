@@ -35,6 +35,7 @@ export default function sea() {
   })
   if (calm) {
     gsap.set(c.slice(0, 2), { autoAlpha: 0 })
+    gsap.set(c[2], { autoAlpha: 1 })
   } else {
     gsap.set(c.slice(1), { autoAlpha: 0 })
     gsap.set(pk, { scale: 0, transformOrigin: '50% 100%' })

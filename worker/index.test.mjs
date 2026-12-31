@@ -59,15 +59,12 @@ test('refuses letters that are incomplete, too long, broken or from a bot', asyn
 })
 
 test('only answers the site itself', async () => {
-  for (const origin of [null, 'https://example.com', 'https://manar.elgamil.dev.example.com']) {
+  for (const origin of [null, 'https://example.com', 'https://manar.elgamil.dev.example.com', 'https://manarelgamil.dev']) {
     const { status, sent, headers } = await post(good, { origin })
     assert.equal(status, 403)
     assert.equal(sent.length, 0)
     assert.equal(headers.get('Access-Control-Allow-Origin'), null)
   }
-  const old = 'https://manarelgamil.dev'
-  assert.equal((await post(good, { origin: old })).headers.get('Access-Control-Allow-Origin'), old)
-  assert.equal((await post(null, { origin: old, method: 'OPTIONS' })).status, 204)
   assert.equal((await post(null, { method: 'GET' })).status, 405)
 })
 

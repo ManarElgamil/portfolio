@@ -8,6 +8,7 @@ import linen from './curtain'
 import desk from './desk'
 import ending from './ending'
 import garden from './garden'
+import { go, hold, onInput } from './hold'
 import letter from './letter'
 import light from './light'
 import mail from './mail'
@@ -42,22 +43,24 @@ export default function start() {
   letter()
   ScrollTrigger.sort()
   ScrollTrigger.refresh()
+  if (document.fonts.status !== 'loaded') document.fonts.ready.then(() => ScrollTrigger.refresh())
 
-  const lenis = calm ? null : new Lenis({ lerp: 0.1 })
+  const lenis = calm ? null : new Lenis({ lerp: 0.1, syncTouch: true, virtualScroll: onInput })
   scroll.lenis = lenis
   lenis?.on('scroll', ScrollTrigger.update)
+  const settle = lenis && hold()
 
   addEventListener('click', (e) => {
     const a = e.target.closest('a[href^="#"]')
     if (!a) return
     e.preventDefault()
     const y = top(a.getAttribute('href'))
-    lenis ? lenis.scrollTo(y, { duration: 1.6 }) : scrollTo(0, y)
+    lenis ? go(y, { duration: 1.6 }) : scrollTo(0, y)
   })
   // Old addresses such as /work arrive here as /#arca
   if (/^#[a-z]+$/.test(location.hash) && $(location.hash)) {
     const y = top(location.hash)
-    lenis ? lenis.scrollTo(y, { immediate: true }) : scrollTo(0, y)
+    lenis ? go(y, { immediate: true }) : scrollTo(0, y)
   }
 
   // The menu steps aside while reading down and returns on the way up.
@@ -80,6 +83,7 @@ export default function start() {
   gsap.ticker.add((t, ms) => {
     const dt = Math.min(0.05, ms / 1000)
     lenis?.raf(t * 1000)
+    settle?.()
     const ease = 1 - Math.exp(-dt * 2)
     pointer.sx += (pointer.x - pointer.sx) * ease
     pointer.sy += (pointer.y - pointer.sy) * ease
