@@ -26,8 +26,7 @@ function measure() {
     })
     .map(Math.round)
 }
-const next = (from, dir) =>
-  dir > 0 ? stops.find((s) => s > from + 2) : (stops.findLast((s) => s < from - 2) ?? 0)
+const next = (from, dir) => (dir > 0 ? stops.find((s) => s > from + 2) : (stops.findLast((s) => s < from - 2) ?? 0))
 
 // Scrolls somewhere without stopping at the scenes on the way.
 export function go(to, options = {}) {
@@ -41,7 +40,7 @@ export function go(to, options = {}) {
 function onKey(event) {
   const { lenis } = scroll
   const dir = { PageDown: 1, PageUp: -1, ' ': event.shiftKey ? -1 : 1 }[event.key]
-  if (!dir || event.target.closest?.('[data-lenis-prevent]')) {
+  if (!dir) {
     free = event.key === 'Home' || event.key === 'End'
     return true
   }
@@ -59,23 +58,27 @@ let last = 0
 export function onInput(d) {
   const { event } = d
   if (event.type === 'keydown') return onKey(event)
-  if (event.ctrlKey || !d.deltaY || event.target.closest?.('[data-lenis-prevent],[data-lenis-prevent-touch]')) return true
+  const touch = event.type.startsWith('touch')
+  if (event.ctrlKey || !d.deltaY || (touch && event.target.closest?.('[data-lenis-prevent-touch]'))) return true
+  // A long message scrolls inside its own box.
+  const box = event.target.closest?.('textarea')
+  if (box && box.scrollHeight > box.clientHeight + 1) return false
   free = false
+  // Every turn is taken from the browser, even the ones that are dropped below. If one slips through,
+  // the browser scrolls the page at the same time and the screen shakes.
+  if (event.cancelable) event.preventDefault()
   const now = performance.now()
   // The tail of a trackpad swipe keeps sending small turns, so it does not count as a new one.
   const tail = event.type === 'wheel' && Math.abs(d.deltaY) < 40 && now - last < 100 && now < until + 500
   last = now
-  if (now < until || tail) {
-    if (event.cancelable) event.preventDefault()
-    return false
-  }
+  if (now < until || tail) return false
   // Never aims past the next stop, nor further than half a screen ahead.
   const dir = Math.sign(d.deltaY)
   const { animatedScroll, targetScroll } = scroll.lenis
   const reach = Math.min(Math.abs((next(animatedScroll, dir) ?? Infinity) - animatedScroll), innerHeight * 0.5)
   const room = reach - (targetScroll - animatedScroll) * dir
   d.deltaY = dir * Math.max(0, Math.min(Math.abs(d.deltaY), room))
-  return true
+  return d.deltaY !== 0
 }
 
 // Returns what to run on every frame, after the page has moved.
