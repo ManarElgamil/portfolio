@@ -1,12 +1,13 @@
-// The note folds into an envelope and flies to the sun, then opens in the visitor's own email app.
-// Nothing is sent from here. To send it from the site instead, replace `open` below with a request to a server.
+// The note folds into an envelope and flies to the sun while worker/index.mjs emails it.
+// If that fails, the letter opens in the visitor's own email app instead.
 import { $, $$, calm, gsap } from './kit'
 
 export default function letter() {
   const form = $('#note')
-  const fields = $$('#note input, #note textarea')
+  const fields = $$('#note [required]')
   const oops = $('#oops')
   const sent = $('#sent')
+  let busy = false
   const ask = ['Tell me your name first.', 'Tell me what drives you.', 'I need your email to write back.']
 
   const link = () => {
@@ -16,15 +17,39 @@ export default function letter() {
   }
   const open = () => (location.href = link())
 
-  function done() {
+  // The letter is only called sent when the server says so.
+  async function post() {
+    const [name, message, email] = fields.map((f) => f.value)
+    const old = /(^|\.)manarelgamil\.dev$/.test(location.hostname)
+    try {
+      const res = await fetch((old ? 'https://manar.elgamil.dev' : '') + '/api/letter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, message, email, fold: $('#fold').value }),
+        signal: AbortSignal.timeout(8000),
+      })
+      return res.ok && (await res.json()).sent === true
+    } catch {
+      return false
+    }
+  }
+
+  function done(ok) {
+    $('#sent h3').textContent = ok ? 'On its way.' : 'Not sent yet.'
+    $('#sent p').textContent = ok
+      ? "Thank you. I'll write back to you."
+      : 'Something went wrong here, but your letter is safe. You can send it from your email app.'
+    $('#again').hidden = ok
     $('#again').href = link()
     gsap.set(sent, { visibility: 'visible' })
     sent.focus({ preventScroll: true })
     if (!calm) gsap.from(sent.children, { y: 40, opacity: 0, stagger: 0.12, duration: 0.6, ease: 'back.out(1.8)' })
-    open()
+    if (!ok) open()
+    busy = false
   }
 
   function send() {
+    if (busy) return
     const k = fields.findIndex((f) => !f.value.trim() || !f.checkValidity())
     if (k >= 0) {
       fields[k].setAttribute('aria-invalid', 'true')
@@ -33,12 +58,18 @@ export default function letter() {
       if (!calm) gsap.fromTo(form, { x: 0 }, { keyframes: { x: [0, -10, 10, -6, 6, 0] }, duration: 0.4 })
       return
     }
+    busy = true
+    const sending = post()
     if (calm) {
-      gsap.set(form, { visibility: 'hidden' })
-      return done()
+      $('#send').textContent = 'Sending'
+      return sending.then((ok) => {
+        gsap.set(form, { visibility: 'hidden' })
+        $('#send').textContent = 'Send it'
+        done(ok)
+      })
     }
     gsap
-      .timeline({ onComplete: done })
+      .timeline({ onComplete: () => sending.then(done) })
       .to(form.children, { opacity: 0, duration: 0.2 })
       .to(form, { scaleY: 0.34, duration: 0.35, ease: 'power2.inOut' })
       .to(form, { scale: 0.42, scaleY: 0.3, duration: 0.3, ease: 'power2.in' })

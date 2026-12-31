@@ -959,6 +959,13 @@ header .m {
 #note [aria-invalid] {
   border-color: #c0304f;
 }
+.trap {
+  position: absolute;
+  left: -9999px;
+}
+#again[hidden] {
+  display: none;
+}
 #oops {
   font: 500 17px/1.3 var(--sans);
   color: #a3203f;

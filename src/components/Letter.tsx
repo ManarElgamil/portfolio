@@ -6,11 +6,12 @@ export default function Letter() {
       <form id="note" noValidate data-to={email}>
         <p>
           Hi Manar, I&apos;m{' '}
-          <input name="name" autoComplete="name" placeholder="your name" aria-label="Your name" required />
+          <input name="name" autoComplete="name" placeholder="your name" aria-label="Your name" maxLength={100} required />
         </p>
         <textarea
           name="message"
           rows={3}
+          maxLength={5000}
           placeholder="What drives you?"
           aria-label="What drives you?"
           required
@@ -24,9 +25,13 @@ export default function Letter() {
             autoComplete="email"
             placeholder="your email"
             aria-label="Your email"
+            pattern="[^\s@]+@[^\s@]+\.[^\s@]+"
+            maxLength={200}
             required
           />
         </p>
+        {/* Only bots fill this one in. */}
+        <input id="fold" name="fold" className="trap" tabIndex={-1} autoComplete="off" aria-hidden="true" />
         <p id="oops" role="alert"></p>
         <button id="send">Send it</button>
       </form>
@@ -44,11 +49,11 @@ export default function Letter() {
         </g>
       </svg>
       <div id="sent" tabIndex={-1} role="status">
-        <h3>Almost there.</h3>
-        <p>Your letter is in your email app. Press send.</p>
+        <h3>On its way.</h3>
+        <p>Thank you. I&apos;ll write back to you.</p>
         <div>
           <a className="btn" id="again" href={`mailto:${email}`}>
-            Open it again
+            Open my email app
           </a>
           <button type="button" id="another">
             Write another

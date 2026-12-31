@@ -68,7 +68,7 @@ One long page with twelve scenes. Each one has its own material and its own way 
 - **Words**: help, work and verses live in `src/data/content.ts`, the things on the picnic cloth in `src/data/desk.ts`
 - **Motion**: GSAP, with one file per scene in `src/scenes`, and Lenis for smooth scrolling
 - **Light**: the sky, the window light and the curtain are WebGL, the tulips are canvas
-- **Letter**: the form at the end opens the visitor's own email app with the letter written. The site sends nothing itself
+- **Letter**: `worker/index.mjs` emails letters from the form at the end, using Cloudflare Email Service. Nothing is stored. The inbox is the `LETTERS_TO` secret in Cloudflare. If sending fails, the letter opens in the visitor's own email app
 - **Calm version**: anyone who prefers reduced motion gets every scene without the scrolling animation
 - **Old links**: `/work`, `/story`, `/about` and `/contact` lead to the matching scene
 - **Hosting**: the build is plain files in `out`, served by Cloudflare (`wrangler.jsonc`)
