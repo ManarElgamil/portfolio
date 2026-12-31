@@ -14,7 +14,7 @@ const description =
   "I'm a software and cloud developer in Halifax. I help businesses fix the everyday problems that slow their people down."
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://manarelgamil.dev'),
+  metadataBase: new URL('https://manar.elgamil.dev'),
   title: { default: 'Manar Elgamil', template: '%s, Manar Elgamil' },
   description,
   icons: { icon: '/images/logo.png', shortcut: '/images/logo.png', apple: '/images/logo.png' },

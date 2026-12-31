@@ -67,6 +67,7 @@ One line, never lifted. It rises as the sun on the home page, then turns into ev
 - **Pages**: Next.js 15 and React, statically generated (`src/app`)
 - **Words**: projects and verses live in `src/data/content.ts`
 - **Drawing**: the line, the light (WebGL) and the tulips (canvas) are in `src/scene`
+- **Hosting**: the build is plain files in `out`, served by Cloudflare (`wrangler.jsonc`)
 - **Motion**: smooth scrolling with Lenis, and a still version for anyone who prefers reduced motion
 
 ```bash
