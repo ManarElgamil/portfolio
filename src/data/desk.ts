@@ -62,8 +62,8 @@ export const desk: Thing[] = [
     name: 'Two Dalhousie awards',
     turn: 9,
     viewBox: '0 0 170 220',
-    wide: ['clamp(110px,11vw,170px)', '29%', '9%'],
-    phone: ['78px', '34%', '22%'],
+    wide: ['clamp(96px,min(11vw,16svh),170px)', '29%', '8%'],
+    phone: ['74px', '34%', '17%'],
     art: `<path d="M52 110L30 214L62 196L84 218L98 118Z" fill="#3f7f8c"/><path d="M118 110L140 214L108 196L86 218L72 118Z" fill="#5aa0ab"/><circle cx="85" cy="76" r="72" fill="#5aa0ab"/><circle cx="85" cy="76" r="56" fill="#fff8e8"/><path class="sp" d="M85 36L97 63L126 66L104 85L111 114L85 99L59 114L66 85L44 66L73 63Z" fill="#ffc65c" opacity="0"/><path class="sp" d="M85 36L97 63L126 66L104 85L111 114L85 99L59 114L66 85L44 66L73 63Z" fill="#d9546f" opacity="0"/><path class="sp" d="M85 36L97 63L126 66L104 85L111 114L85 99L59 114L66 85L44 66L73 63Z" fill="#fffaf2" opacity="0"/><path class="sp" d="M85 36L97 63L126 66L104 85L111 114L85 99L59 114L66 85L44 66L73 63Z" fill="#ffc65c" opacity="0"/><path class="sp" d="M85 36L97 63L126 66L104 85L111 114L85 99L59 114L66 85L44 66L73 63Z" fill="#d9546f" opacity="0"/><path class="sp" d="M85 36L97 63L126 66L104 85L111 114L85 99L59 114L66 85L44 66L73 63Z" fill="#fffaf2" opacity="0"/><path class="sp" d="M85 36L97 63L126 66L104 85L111 114L85 99L59 114L66 85L44 66L73 63Z" fill="#ffc65c" opacity="0"/><path class="star" d="M85 36L97 63L126 66L104 85L111 114L85 99L59 114L66 85L44 66L73 63Z" fill="#ffc65c"/>`,
   },
 ]

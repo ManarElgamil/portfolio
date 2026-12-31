@@ -38,6 +38,7 @@ export default function numbers() {
       )
   dp()
   if (!calm) {
+    // Everything waits for .bento, because the cards themselves start out of place and would throw the timing off.
     gsap.from('.tile', {
       y: () => gsap.utils.random(140, 320),
       rotation: () => gsap.utils.random(-16, 16),
@@ -53,7 +54,7 @@ export default function numbers() {
       stagger: 0.12,
       duration: 1.3,
       ease: 'elastic.out(1,.6)',
-      scrollTrigger: { trigger: '#bars', start: 'top 60%' },
+      scrollTrigger: { trigger: '.bento', start: 'top 55%' },
     })
     gsap.from('.bb', {
       scale: 0,
@@ -61,7 +62,7 @@ export default function numbers() {
       stagger: 0.16,
       duration: 0.9,
       ease: 'elastic.out(1,.5)',
-      scrollTrigger: { trigger: '#talk', start: 'top 65%' },
+      scrollTrigger: { trigger: '.bento', start: 'top 60%' },
     })
     $$('[data-n]').forEach((e) =>
       gsap.from(e, {
@@ -69,7 +70,7 @@ export default function numbers() {
         snap: { textContent: 1 },
         duration: 1.8,
         ease: 'power2.out',
-        scrollTrigger: { trigger: e, start: 'top 85%' },
+        scrollTrigger: { trigger: '.bento', start: 'top 70%' },
       })
     )
     gsap.to(pu, {
@@ -78,7 +79,7 @@ export default function numbers() {
       delay: 0.6,
       ease: 'power2.inOut',
       onUpdate: dp,
-      scrollTrigger: { trigger: '#pulse', start: 'top 75%' },
+      scrollTrigger: { trigger: '.bento', start: 'top 35%' },
     })
     const s = new SplitText('#before h2', { type: 'chars' })
     gsap.from(s.chars, {

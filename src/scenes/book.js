@@ -153,6 +153,7 @@ export default function book() {
       end: () => '+=' + innerHeight * 1.9,
       pin: true,
       anticipatePin: 1,
+      rests: [0, 0.5, 0.84],
       onUpdate: (s) => spread(Math.min(2, (s.progress * 3) | 0)),
     })
     ScrollTrigger.create({ trigger: '#help', start: 'top 45%', onEnter: () => cur < 0 && spread(0) })
