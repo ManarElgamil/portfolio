@@ -83,6 +83,6 @@ export default function sea() {
       ).to(p, { scale: 0, duration: 0.12 }, 3.7 + i * 0.16)
     })
     tl.to({}, { duration: 0.3 })
-    pin('#arca', 2.3, tl)
+    pin('#arca', 2.3, tl, [1.25, 2.8])
   }
 }

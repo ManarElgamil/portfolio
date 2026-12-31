@@ -8,7 +8,7 @@ import linen from './curtain'
 import desk from './desk'
 import ending from './ending'
 import garden from './garden'
-import { go, hold, onInput } from './hold'
+import { go, hold, onInput, remember } from './hold'
 import letter from './letter'
 import light from './light'
 import mail from './mail'
@@ -45,7 +45,7 @@ export default function start() {
   ScrollTrigger.refresh()
   if (document.fonts.status !== 'loaded') document.fonts.ready.then(() => ScrollTrigger.refresh())
 
-  const lenis = calm ? null : new Lenis({ lerp: 0.1, syncTouch: true, virtualScroll: onInput })
+  const lenis = calm ? null : new Lenis({ lerp: 0.1, syncTouch: true, smoothKeyboard: true, virtualScroll: onInput })
   scroll.lenis = lenis
   lenis?.on('scroll', ScrollTrigger.update)
   const settle = lenis && hold()
@@ -58,7 +58,9 @@ export default function start() {
     lenis ? go(y, { duration: 1.6 }) : scrollTo(0, y)
   })
   // Old addresses such as /work arrive here as /#arca
-  if (/^#[a-z]+$/.test(location.hash) && $(location.hash)) {
+  const place = remember()
+  if (place !== null) lenis ? go(place, { immediate: true }) : scrollTo(0, place)
+  else if (/^#[a-z]+$/.test(location.hash) && $(location.hash)) {
     const y = top(location.hash)
     lenis ? go(y, { immediate: true }) : scrollTo(0, y)
   }

@@ -22,7 +22,7 @@ export default function story() {
         (innerHeight * 0.5) / ($('#story .ic').offsetHeight * 0.72)
       )
     const tl = gsap.timeline()
-    /* the weight of it: a whole project lands on a very small "just me" */
+    /* the weight of it: a whole project drops out from under the first line and lands on a very small "just me" */
     tl.fromTo(
       job,
       { y: 70, rotation: (i) => (i % 2 ? 14 : -14), opacity: 0 },
@@ -32,10 +32,11 @@ export default function story() {
       .fromTo('#story .me', { scale: 0 }, { scale: 1, duration: 0.35, ease: 'back.out(2.5)' }, 0.55)
       .fromTo(
         '#story .load',
-        { y: () => -innerHeight, rotation: -7 },
-        { y: 0, rotation: 0, duration: 0.5, ease: 'power3.in' },
+        { yPercent: -100, clipPath: 'inset(100% -20% -30% -20%)' },
+        { yPercent: 0, clipPath: 'inset(0% -20% -30% -20%)', duration: 0.5, ease: 'power3.in' },
         0.95
       )
+      .set('#story .load', { clipPath: 'none' }, 1.45)
       .to(
         '#story .load',
         { keyframes: { scaleY: [1, 0.66, 1.1, 1], scaleX: [1, 1.1, 0.97, 1] }, duration: 0.5, ease: 'none' },
@@ -85,7 +86,7 @@ export default function story() {
         7.6
       )
       .to({}, { duration: 0.6 })
-    pin('#story', 3.6, tl)
+    pin('#story', 3.6, tl, [2.45, 4.35])
     gsap.ticker.add((t) =>
       q.forEach(([x, r], i) => {
         x(nerve.a * (Math.sin(t * 31 + i * 2.3) * 2.4 + Math.sin(t * 47 + i) * 1.4))

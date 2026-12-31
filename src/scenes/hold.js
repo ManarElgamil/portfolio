@@ -1,69 +1,89 @@
-// Each scene stops the scroll for a moment once it fills the screen, so a fast scroll cannot fly past it.
-// Going back up, the menu, the keyboard's Home and End keys, and reduced motion are never held.
+// Each scene stops the scroll for a moment once its picture is complete, so a fast scroll cannot fly past it.
+// It works in both directions. The menu, the Home and End keys and reduced motion are never held.
 import { $$, scroll, ScrollTrigger } from './kit'
 
-const ARRIVED = 600 // milliseconds a scene holds when it fills the screen
-const DONE = 400 // and when its story has finished playing
+const HOLD = 700 // milliseconds
 
 let stops = []
 let until = 0
 let y = 0
 let free = false // true while the menu or a key is taking the page somewhere
+let heading = 0 // where that is
 
+// A pinned scene says where its picture is complete with `rests`, from 0 to 1. The others rest at their top,
+// and at their bottom too when they are taller than the screen.
 function measure() {
   const pins = ScrollTrigger.getAll().filter((s) => s.pin)
-  stops = []
-  $$('main > section, main > .pin-spacer > section').forEach((el) => {
-    const st = pins.find((s) => s.pin === el)
-    if (!st) return stops.push({ y: el.getBoundingClientRect().top + scrollY, ms: ARRIVED })
-    stops.push({ y: st.start, ms: ARRIVED })
-    // The book has three spreads, and each one gets its moment.
-    if (el.id === 'help') [1.5, 2.5].forEach((n) => stops.push({ y: st.start + ((st.end - st.start) * n) / 3, ms: ARRIVED }))
-    else stops.push({ y: st.end, ms: DONE })
-  })
-  stops = stops.map((s) => ({ ...s, y: Math.round(s.y) })).filter((s) => s.y > 2)
+  stops = $$('main > section, main > .pin-spacer > section')
+    .flatMap((el) => {
+      const st = pins.find((s) => s.pin === el)
+      if (!st) {
+        const top = el.getBoundingClientRect().top + scrollY
+        const extra = el.offsetHeight - innerHeight
+        return extra > 40 ? [top, top + extra] : top
+      }
+      return (st.vars.rests || [1]).map((r) => st.start + (st.end - st.start) * r)
+    })
+    .map(Math.round)
 }
-const next = (y) => stops.find((s) => s.y > y + 2)
+const next = (from, dir) =>
+  dir > 0 ? stops.find((s) => s > from + 2) : (stops.findLast((s) => s < from - 2) ?? 0)
 
 // Scrolls somewhere without stopping at the scenes on the way.
-export function go(y, options = {}) {
+export function go(to, options = {}) {
   free = true
-  scroll.lenis.scrollTo(y, { ...options, onComplete: () => (free = false) })
+  heading = to
+  scroll.lenis.scrollTo(to, { ...options, onComplete: () => (free = false) })
   if (options.immediate) y = scroll.lenis.animatedScroll
+}
+
+// Space and the page keys go to the next stop, or one screen when that is far away.
+function onKey(event) {
+  const { lenis } = scroll
+  const dir = { PageDown: 1, PageUp: -1, ' ': event.shiftKey ? -1 : 1 }[event.key]
+  if (!dir || event.target.closest?.('[data-lenis-prevent]')) {
+    free = event.key === 'Home' || event.key === 'End'
+    return true
+  }
+  event.preventDefault()
+  if (event.repeat && lenis.isScrolling) return false // a key held down waits for the page to arrive
+  const from = free ? heading : lenis.animatedScroll
+  const stop = next(from, dir) ?? lenis.limit
+  const near = Math.abs(stop - from) < innerHeight * 1.3
+  go(near ? stop : from + dir * innerHeight * 0.9, { lerp: 0.1 })
+  return false
 }
 
 // Runs on every wheel turn, swipe and key, before the smooth scroller sees it.
 let last = 0
 export function onInput(d) {
   const { event } = d
-  if (event.type === 'keydown') {
-    free = event.key === 'Home' || event.key === 'End'
-    return true
-  }
+  if (event.type === 'keydown') return onKey(event)
   if (event.ctrlKey || !d.deltaY || event.target.closest?.('[data-lenis-prevent],[data-lenis-prevent-touch]')) return true
   free = false
-  if (d.deltaY < 0) return true
   const now = performance.now()
   // The tail of a trackpad swipe keeps sending small turns, so it does not count as a new one.
-  const tail = event.type === 'wheel' && d.deltaY < 40 && now - last < 100 && now < until + 500
+  const tail = event.type === 'wheel' && Math.abs(d.deltaY) < 40 && now - last < 100 && now < until + 500
   last = now
   if (now < until || tail) {
     if (event.cancelable) event.preventDefault()
     return false
   }
+  // Never aims past the next stop, nor further than half a screen ahead.
+  const dir = Math.sign(d.deltaY)
   const { animatedScroll, targetScroll } = scroll.lenis
-  const stop = next(animatedScroll)
-  const furthest = Math.min(stop ? stop.y : Infinity, animatedScroll + innerHeight * 0.5)
-  d.deltaY = Math.max(0, Math.min(d.deltaY, furthest - targetScroll))
+  const reach = Math.min(Math.abs((next(animatedScroll, dir) ?? Infinity) - animatedScroll), innerHeight * 0.5)
+  const room = reach - (targetScroll - animatedScroll) * dir
+  d.deltaY = dir * Math.max(0, Math.min(Math.abs(d.deltaY), room))
   return true
 }
 
+// Returns what to run on every frame, after the page has moved.
 export function hold() {
   ScrollTrigger.addEventListener('refresh', measure)
   measure()
   y = scroll.lenis.animatedScroll
   let moving = false
-  // Runs on every frame, after the page has moved.
   return () => {
     const { lenis } = scroll
     const before = y
@@ -71,13 +91,25 @@ export function hold() {
     // Only a scroll is held. Resizing, or tabbing to a link, also moves the page.
     const moved = moving || lenis.isScrolling === 'smooth'
     moving = lenis.isScrolling === 'smooth'
-    if (free || !moved || y <= before) return
-    const stop = next(before)
-    if (!stop) return
-    if (y >= stop.y - 2) {
-      until = performance.now() + stop.ms
-      lenis.scrollTo(stop.y, { immediate: true, force: true })
-      y = stop.y
-    } else if (lenis.targetScroll > stop.y) lenis.scrollTo(stop.y, { lerp: 0.1, programmatic: false })
+    const dir = Math.sign(y - before)
+    if (free || !moved || !dir) return
+    const stop = next(before, dir)
+    if (stop === undefined) return
+    if ((stop - y) * dir <= 2) {
+      until = performance.now() + HOLD
+      lenis.scrollTo(stop, { immediate: true, force: true })
+      y = stop
+    } else if ((lenis.targetScroll - stop) * dir > 0) lenis.scrollTo(stop, { lerp: 0.1, programmatic: false })
   }
+}
+
+// The scenes make the page longer after it loads, so the browser alone cannot find its place again on a reload.
+export function remember() {
+  history.scrollRestoration = 'manual'
+  addEventListener('pagehide', () => sessionStorage.setItem('place', scrollY / document.documentElement.scrollHeight))
+  const { type } = performance.getEntriesByType('navigation')[0] || {}
+  const place = sessionStorage.getItem('place')
+  return place && (type === 'reload' || type === 'back_forward')
+    ? Math.round(place * document.documentElement.scrollHeight)
+    : null
 }

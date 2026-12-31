@@ -33,12 +33,14 @@ export const sun = { rise: calm ? 0.16 : -0.12 }
 export const scroll = { lenis: null }
 
 // Holds a scene in place while its timeline plays with the scroll. `len` is in screens.
-export const pin = (id, len, tl) =>
+// `rests` are the moments in the timeline when the picture is complete, besides the end (see hold.js).
+export const pin = (id, len, tl, rests = []) =>
   ScrollTrigger.create({
     trigger: id,
     start: 'top top',
     end: () => '+=' + innerHeight * len,
     pin: true,
+    rests: [...rests.map((t) => t / tl.duration()), 1],
     scrub: 0.6,
     animation: tl,
     anticipatePin: 1,
