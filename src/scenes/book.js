@@ -1,5 +1,6 @@
 // A paper pop-up book with three spreads.
-import { $, $$, PET, calm, cloud, gsap, pin, scroll, ScrollTrigger } from './kit'
+import { go } from './hold'
+import { $, $$, PET, calm, cloud, gsap, pin, ScrollTrigger } from './kit'
 
 export default function book() {
   const P = (l, b, w, vb, art) =>
@@ -96,6 +97,7 @@ export default function book() {
         autoAlpha: k == i ? 1 : 0,
         duration: now || calm ? 0 : 0.3,
         delay: k == i && !now && !calm ? 0.25 : 0,
+        overwrite: true, // or a quick scroll leaves two captions on top of each other
       })
     )
     if (!now && !calm)
@@ -157,7 +159,7 @@ export default function book() {
   }
   dots.forEach((d, i) =>
     d.addEventListener('click', () =>
-      calm ? spread(i) : scroll.lenis.scrollTo(helpST.start + ((helpST.end - helpST.start) * (i + 0.5)) / 3)
+      calm ? spread(i) : go(helpST.start + ((helpST.end - helpST.start) * (i + 0.5)) / 3)
     )
   )
 }

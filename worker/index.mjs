@@ -5,7 +5,6 @@
 // destination address there. Until it is set, the form falls back to the visitor's own email app.
 
 const FROM = { email: 'letters@elgamil.dev', name: 'Portfolio letters' }
-const SITES = ['https://manar.elgamil.dev', 'https://manarelgamil.dev', 'https://www.manarelgamil.dev']
 const LIMIT = { name: 100, email: 200, message: 5000 }
 
 export default {
@@ -14,17 +13,10 @@ export default {
     if (url.pathname !== '/api/letter') return env.ASSETS.fetch(request)
 
     const origin = request.headers.get('Origin')
-    const allowed = SITES.includes(origin) || origin === url.origin
-    const headers = { 'Cache-Control': 'no-store', Vary: 'Origin' }
-    if (allowed) headers['Access-Control-Allow-Origin'] = origin
+    const headers = { 'Cache-Control': 'no-store' }
     const reply = (status, error) => Response.json(error ? { error } : { sent: true }, { status, headers })
 
-    if (!allowed) return reply(403, 'origin')
-    if (request.method === 'OPTIONS') {
-      headers['Access-Control-Allow-Methods'] = 'POST'
-      headers['Access-Control-Allow-Headers'] = 'Content-Type'
-      return new Response(null, { status: 204, headers })
-    }
+    if (origin !== url.origin) return reply(403, 'origin')
     if (request.method !== 'POST') return reply(405, 'method')
     if (!env.LETTERS_TO) return reply(503, 'not set up')
 

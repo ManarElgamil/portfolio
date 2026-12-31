@@ -20,9 +20,8 @@ export default function letter() {
   // The letter is only called sent when the server says so.
   async function post() {
     const [name, message, email] = fields.map((f) => f.value)
-    const old = /(^|\.)manarelgamil\.dev$/.test(location.hostname)
     try {
-      const res = await fetch((old ? 'https://manar.elgamil.dev' : '') + '/api/letter', {
+      const res = await fetch('/api/letter', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, message, email, fold: $('#fold').value }),
