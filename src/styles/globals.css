@@ -176,9 +176,11 @@ header .m {
   grid-template-rows: auto 1fr;
   padding: 92px var(--pad) 26px;
   height: 100svh;
-  min-height: 640px;
+  min-height: 480px;
 }
 #help .cap {
+  position: relative;
+  z-index: 1; /* the drawings spring up past the words for a blink, always behind them */
   display: grid;
   text-align: center;
   justify-items: center;
@@ -202,7 +204,8 @@ header .m {
 }
 .book {
   position: relative;
-  width: min(900px, 94vw, 112svh);
+  grid-area: 1/1;
+  width: calc(min(900px, 94vw, 112svh) * var(--fit, 1)); /* --fit comes from book.js */
   aspect-ratio: 1.75;
   transform: rotateX(58deg);
   transform-style: preserve-3d;
@@ -554,7 +557,7 @@ header .m {
   position: absolute;
   left: 0;
   top: 0;
-  width: clamp(170px, 24vw, 320px);
+  width: clamp(170px, min(24vw, 40svh), 320px);
   aspect-ratio: 1.55;
   perspective: 900px;
   transform-style: preserve-3d;

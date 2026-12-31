@@ -40,6 +40,8 @@ export default function mail() {
       { x, y } = home(),
       bx = b.offsetLeft + b.offsetWidth * 0.21 - w / 2,
       by = b.offsetTop + b.offsetWidth * 0.42 - h / 2
+    // how far the page can stand out of the envelope before it reaches the words above
+    const rise = -Math.max(12, Math.min(72, ((y - 0.18 * h - 16) / (1.12 * h)) * 100))
     gsap.set('.env .seal', { '--c': cs[k] })
     tw = gsap
       .timeline({ onComplete: () => on && send() })
@@ -47,14 +49,14 @@ export default function mail() {
       .set('.env .fl', { rotateX: 180, zIndex: 0 })
       .set('.env .seal', { scale: 0, zIndex: 5 })
       .set('.env .fr', { zIndex: 3 })
-      .set('.env .sheet', { yPercent: -105, rotation: -9, opacity: 0, zIndex: 2 })
+      .set('.env .sheet', { yPercent: rise * 1.15, rotation: -9, opacity: 0, zIndex: 2 })
     if (!k)
       tw.to(
         flag,
         { rotation: 90, duration: 0.45, ease: 'bounce.out', stagger: 0.08 },
         0
       ) /* the post was collected, all flags go down */
-    tw.to('.env .sheet', { yPercent: -72, rotation: 4, opacity: 1, duration: 0.5, ease: 'power2.out' }, 0)
+    tw.to('.env .sheet', { yPercent: rise, rotation: 4, opacity: 1, duration: 0.5, ease: 'power2.out' }, 0)
       .to('.env .sheet', { yPercent: 0, rotation: 0, duration: 0.5, ease: 'power2.in' })
       .to(env, { y: y + 10, duration: 0.09, yoyo: true, repeat: 1 })
       .set('.env .fl', { zIndex: 4 })
@@ -67,8 +69,9 @@ export default function mail() {
           motionPath: {
             path: [
               { x, y },
-              { x: mix(x, bx, 0.35), y: Math.min(y, by) - H * 0.12 },
-              { x: mix(x, bx, 0.75), y: by - H * 0.06 },
+              // never higher than the post area, or the letter flies over the words
+              { x: mix(x, bx, 0.35), y: Math.max(12, Math.min(y, by) - H * 0.12) },
+              { x: mix(x, bx, 0.75), y: Math.max(12, by - H * 0.06) },
               { x: bx, y: by },
             ],
             curviness: 1.3,

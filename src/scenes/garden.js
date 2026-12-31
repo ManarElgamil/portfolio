@@ -17,7 +17,10 @@ export default function garden() {
     g.innerHTML = ''
     G.length = 0
     const n = small() ? 5 : 7,
-      L = Math.min(H * 0.43, W * (small() ? 0.7 : 0.32))
+      words = $('#suqya > p'),
+      room = H * 0.86 - words.offsetTop - words.offsetHeight - 10,
+      // a tulip with its head is 1.4 times its stem, and must stay under the words
+      L = Math.min(H * 0.43, W * (small() ? 0.7 : 0.32), room / 1.4)
     for (let i = 0; i < n; i++) {
       const t = mk('g', { class: 't' }, g),
         x = (W * (i + 0.5)) / n,
@@ -116,10 +119,13 @@ export default function garden() {
     }
   }
   plant()
-  let gw = innerWidth
+  let gw = innerWidth,
+    gh = innerHeight
   addEventListener('resize', () => {
-    if (innerWidth != gw) {
+    // on phones the height changes whenever the address bar hides, so only the width counts there
+    if (innerWidth != gw || (!small() && innerHeight != gh)) {
       gw = innerWidth
+      gh = innerHeight
       plant()
     }
   })

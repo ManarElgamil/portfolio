@@ -82,6 +82,27 @@ export default function book() {
         )
       )
       .join('')
+  // Shrinks the book until its tallest drawing, standing up, stays under the words.
+  function fit() {
+    const stage = $('#help .stage')
+    const room = $('#help .cap').getBoundingClientRect().bottom + 14
+    const copy = $('#help .book').cloneNode(true)
+    copy.style.visibility = 'hidden'
+    copy.querySelectorAll('.sp > *').forEach((e) => (e.style.transform = 'rotateX(-90deg)'))
+    stage.append(copy)
+    let size = 1
+    for (let i = 0; i < 6; i++) {
+      copy.style.setProperty('--fit', size)
+      const top = Math.min(...[...copy.querySelectorAll('.sp svg > *')].map((e) => e.getBoundingClientRect().top))
+      if (top >= room) break
+      const { bottom } = copy.getBoundingClientRect()
+      size = Math.max(0.4, size * ((bottom - room) / (bottom - top)) * 0.99)
+    }
+    copy.remove()
+    stage.style.setProperty('--fit', size)
+  }
+  fit()
+  ScrollTrigger.addEventListener('refresh', fit)
   const caps = $$('#help .cap>div'),
     dots = $$('.dots button')
   let cur = -1,
