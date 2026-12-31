@@ -15,7 +15,6 @@ export default function Letter() {
           placeholder="What drives you?"
           aria-label="What drives you?"
           required
-          data-lenis-prevent
         ></textarea>
         <p>
           Write back to me at{' '}

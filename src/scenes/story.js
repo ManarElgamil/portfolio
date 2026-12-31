@@ -2,11 +2,12 @@
 import { $, $$, calm, gsap, pin, small, SplitText } from './kit'
 
 export default function story() {
-  const floor = () => {
+  // far enough to leave the screen, so nothing of it stays beside "I could"
+  const away = () => {
     const n = $('#nt')
     let t = 0
     for (let e = n; e && e.id != 'story'; e = e.offsetParent) t += e.offsetTop
-    return $('#story').clientHeight - t - n.offsetHeight * 0.78 - n.offsetWidth * 0.93
+    return $('#story').clientHeight - t + n.offsetWidth
   }
   if (calm) gsap.set('#nt', { opacity: 0.25 })
   else {
@@ -22,7 +23,7 @@ export default function story() {
         (innerHeight * 0.5) / ($('#story .ic').offsetHeight * 0.72)
       )
     const tl = gsap.timeline()
-    /* the weight of it: a whole project drops out from under the first line and lands on a very small "just me" */
+    /* the weight of it: a whole project swells up and lands on a very small "just me" */
     tl.fromTo(
       job,
       { y: 70, rotation: (i) => (i % 2 ? 14 : -14), opacity: 0 },
@@ -32,11 +33,10 @@ export default function story() {
       .fromTo('#story .me', { scale: 0 }, { scale: 1, duration: 0.35, ease: 'back.out(2.5)' }, 0.55)
       .fromTo(
         '#story .load',
-        { yPercent: -100, clipPath: 'inset(100% -20% -30% -20%)' },
-        { yPercent: 0, clipPath: 'inset(0% -20% -30% -20%)', duration: 0.5, ease: 'power3.in' },
+        { scale: 0.5, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 0.5, ease: 'power2.in' },
         0.95
       )
-      .set('#story .load', { clipPath: 'none' }, 1.45)
       .to(
         '#story .load',
         { keyframes: { scaleY: [1, 0.66, 1.1, 1], scaleX: [1, 1.1, 0.97, 1] }, duration: 0.5, ease: 'none' },
@@ -44,8 +44,8 @@ export default function story() {
       )
       .to(
         '#story .me',
-        { keyframes: { scaleY: [1, 0.28, 0.62, 0.5], scaleX: [1, 1.5, 1.1, 1.2] }, duration: 0.5, ease: 'none' },
-        1.42
+        { keyframes: { scaleY: [1, 0.28, 0.62, 0.5], scaleX: [1, 1.5, 1.1, 1.2] }, duration: 0.8, ease: 'none' },
+        1.12
       )
       .to(job, { keyframes: { y: [0, -34, 0] }, stagger: 0.03, duration: 0.35 }, 1.45)
       .to('#story .me', { keyframes: { x: [0, -9, 9, -7, 7, 0] }, duration: 0.4, ease: 'none' }, 2)
@@ -60,11 +60,11 @@ export default function story() {
       )
       .fromTo('#nt', { opacity: 0, y: -120 }, { opacity: 1, y: 0, duration: 0.4, ease: 'bounce.out' }, 3.75)
       .to(nerve, { a: 1, duration: 0.5 }, 3.6)
-      /* the n't hangs, swings and drops, and everything else jumps when it lands */
+      /* the n't hangs, swings and drops, and everything else jumps when it is gone */
       .to('#nt', { keyframes: { rotation: [0, 26, 8, 38, 20, 48] }, duration: 1, ease: 'none' }, 4.4)
       .to(
         '#nt',
-        { y: floor, x: () => innerWidth * (small() ? 0.05 : -0.12), rotation: 92, duration: 0.8, ease: 'bounce.out' },
+        { y: away, x: () => innerWidth * (small() ? 0.05 : -0.12), rotation: 92, duration: 0.8, ease: 'power2.in' },
         5.4
       )
       .to(nerve, { a: 0, duration: 0.2 }, 5.6)
