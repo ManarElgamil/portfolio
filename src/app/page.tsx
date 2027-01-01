@@ -28,7 +28,9 @@ export default function Home() {
             </h1>
             <script dangerouslySetInnerHTML={{ __html: greet }} />
           </div>
-          <p className="low">I build software that gives people their time back.</p>
+          <p className="low">
+            <span>I build software that gives people their time back.</span>
+          </p>
           <div id="open">
             <h2>What&apos;s getting in your way?</h2>
           </div>
@@ -297,13 +299,13 @@ export default function Home() {
           </p>
           <p>Rise to see, not to be seen</p>
           <Letter />
-          <p>
+          <p id="direct">
             I read every message myself. Or write to{' '}
             <a className="mail" href={`mailto:${email}`}>
               {email}
             </a>
           </p>
-          <svg id="row" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+          <svg id="row" viewBox="0 0 1 400" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>
           <p className="links">
             <a target="_blank" rel="noopener" href="https://www.linkedin.com/in/manar-elgamil-83099222a">
               LinkedIn

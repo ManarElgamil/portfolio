@@ -12,14 +12,14 @@ export default function sunrise() {
       ease: 'expo.out',
       stagger: 0.045,
     })
-    gsap.from('#top .low', { opacity: 0, y: 24, duration: 1.2, delay: 1.3 })
+    gsap.from('#top .low span', { opacity: 0, y: 24, duration: 1.2, delay: 1.3 })
   }
   if (!calm) {
     gsap.to(sun, { rise: sky.rise[1], duration: 3.2, ease: 'power2.out' })
     const tl = gsap.timeline()
     tl.to(sun, { rise: sky.rise[2], duration: 1, ease: 'none', overwrite: true }, 0)
       .to('#top .hi', { yPercent: -26, duration: 1 }, 0)
-      .to('#top .low', { opacity: 0, duration: 0.4 }, 0)
+      .fromTo('#top .low', { opacity: 1 }, { opacity: 0, duration: 0.4, immediateRender: false }, 0)
       .set('#open', { clipPath: () => `circle(${innerHeight * (small() ? 0.05 : 0.1) * sky.open.size}px at ${sky.open.at})` }, 0.9)
       .fromTo('#open', { opacity: 0 }, { opacity: 1, duration: 0.18, immediateRender: false }, 0.9)
       .to('#open', { clipPath: `circle(150% at ${sky.open.at})`, duration: 1, ease: 'power2.in' }, 1)

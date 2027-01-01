@@ -1,12 +1,15 @@
 // The sky of the first scene, and the window light behind the verses (WebGL).
 import { $, calm, clamp, mix, pointer, seen, small, sun } from './kit'
+import plain from './plain'
 import { sky } from './sky'
 
 export default function light() {
   const cv = $('#light'),
     gl = cv.getContext('webgl', { antialias: false, alpha: false })
   let U = {}
-  if (gl) {
+  let spare = null // the plain sky, while WebGL is missing
+  function build() {
+    U = {}
     const sh = (t, s) => {
         const o = gl.createShader(t)
         gl.shaderSource(o, s)
@@ -56,9 +59,28 @@ export default function light() {
     gl.uniform3fv(U.glow, sky.glow)
     gl.uniform1f(U.moon, sky.moon || 0)
   }
+  const goPlain = () => {
+    spare ??= plain(cv)
+    cv.style.visibility = 'hidden'
+  }
+  if (gl) build()
+  else goPlain()
+  // A browser can take the graphics chip away at any time, and sometimes gives it back.
+  cv.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault()
+    goPlain()
+  })
+  cv.addEventListener('webglcontextrestored', () => {
+    build()
+    size()
+    spare?.remove()
+    spare = null
+    cv.style.visibility = ''
+  })
 
   function draw(t) {
-    if (!gl || !(seen.top || seen.ayah || seen.words)) return
+    if (!(seen.top || seen.ayah || seen.words)) return
+    if (spare) return spare.draw()
     const H = innerHeight,
       W = innerWidth
     gl.uniform1f(U.asp, W / H)
