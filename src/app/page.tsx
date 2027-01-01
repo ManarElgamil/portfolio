@@ -6,6 +6,10 @@ import Motion from '@/components/Motion'
 import { email, help, success, verses, work } from '@/data/content'
 
 // One page, twelve scenes. How each one moves is in src/scenes.
+// Greets by the visitor's own clock, and tells the sky which light to use (see src/scenes/sky.js). It runs before the page is drawn, so the greeting never changes in front of them.
+// Morning is from 5 to noon, afternoon until 5, and evening is the rest.
+const greet = `var h=new Date().getHours();d=h<5||h>16?'evening':h<12?'morning':'afternoon';document.documentElement.dataset.sky=d;document.getElementById('greet').textContent='Good '+d+','`
+
 export default function Home() {
   return (
     <>
@@ -16,9 +20,13 @@ export default function Home() {
         <section id="top">
           <div className="hi">
             <h1>
-              Good morning, <br />
+              <span id="greet" suppressHydrationWarning>
+                Good morning,
+              </span>{' '}
+              <br />
               I&apos;m Manar
             </h1>
+            <script dangerouslySetInnerHTML={{ __html: greet }} />
           </div>
           <p className="low">I build software that gives people their time back.</p>
           <div id="open">
